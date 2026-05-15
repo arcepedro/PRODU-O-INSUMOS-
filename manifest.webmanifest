@@ -1,0 +1,21 @@
+{
+  "name": "Produção | Insumo Agrícola",
+  "short_name": "Produção",
+  "description": "Gestão e cálculo automático de cobertura de área para insumos Cocal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#064e3b",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "https://ifudxfllenrtbhollajq.supabase.co/storage/v1/object/sign/SMART%20CALDA%20-%20OS%20E%20CALDA/logo%20cocal%20sem%20texto.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV80MzYxYzhmMC1mYjlhLTRlOGItOTFiYi0wZDVhNjdkMDE2YzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJTTUFSVCBDQUxEQSAtIE9TIEUgQ0FMREEvbG9nbyBjb2NhbCBzZW0gdGV4dG8ucG5nIiwiaWF0IjoxNzc4ODYwNTY0LCJleHAiOjE4MTAzOTY1NjR9.zeV5i5drsdY1RMz8q8WAgpDD-nBcybHpwBaZUgIdkiE",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ifudxfllenrtbhollajq.supabase.co/storage/v1/object/sign/SMART%20CALDA%20-%20OS%20E%20CALDA/logo%20cocal%20sem%20texto.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV80MzYxYzhmMC1mYjlhLTRlOGItOTFiYi0wZDVhNjdkMDE2YzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJTTUFSVCBDQUxEQSAtIE9TIEUgQ0FMREEvbG9nbyBjb2NhbCBzZW0gdGV4dG8ucG5nIiwiaWF0IjoxNzc4ODYwNTY0LCJleHAiOjE4MTAzOTY1NjR9.zeV5i5drsdY1RMz8q8WAgpDD-nBcybHpwBaZUgIdkiE",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
