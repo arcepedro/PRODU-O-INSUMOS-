@@ -1,0 +1,6 @@
+{
+  "name": "Produção | Insumo Agrícola",
+  "description": "Gestão e cálculo automático de cobertura de área para insumos Cocal utilizando integração em tempo real com planilhas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
