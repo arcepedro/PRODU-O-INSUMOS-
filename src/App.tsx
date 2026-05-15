@@ -85,10 +85,21 @@ export default function App() {
     const timer = setTimeout(() => setShowIntro(false), 3000);
     
     // Data fetch
-    fetch(`/api/data`)
-      .then(res => res.json())
-      .then(data => {
-          console.log("Dados recebidos na App (completo):", data); 
+    const fetchData = async () => {
+      const scriptUrl = "https://script.google.com/macros/s/AKfycbytWArH9xtxuLg9RJl6mZKvYS_72XK_49hYERps8JBwhURrc3GZvp7ccqk8UxIusH1rog/exec";
+      try {
+        let response = await fetch(`/api/data`);
+        
+        // Se retornar 404 ou erro, tenta buscar diretamente do Google (fallback para hosts estáticos)
+        if (!response.ok || response.status === 404) {
+          console.warn("Backend não encontrado (404). Tentando busca direta do Google...");
+          response = await fetch(scriptUrl);
+        }
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        console.log("Dados recebidos na App (completo):", data); 
           let materials = [];
           let doseMap = new Map();
 
@@ -114,26 +125,30 @@ export default function App() {
             }
           }
 
-          // Merge dose into materials
-          const mergedMaterials = materials.map((item: any) => {
-            const code = item["Material"]?.toString().trim();
-            const doseFromSheet = doseMap.get(code);
+        // Merge dose into materials
+        const mergedMaterials = materials.map((item: any) => {
+          const code = item["Material"]?.toString().trim();
+          const doseFromSheet = doseMap.get(code);
 
-            const calculatedDose = parseSafe(doseFromSheet) || PRODUCT_DOSES[code] || 0;
-            
-            if (code === "7000027320") {
-              console.log(`DEBUG: Material ${code}, Dose Sheet: ${doseFromSheet}, Static: ${PRODUCT_DOSES[code]}, Final: ${calculatedDose}`);
-            }
-
-            return {
-              ...item,
-              CalculatedDose: calculatedDose
-            };
-          });
+          const calculatedDose = parseSafe(doseFromSheet) || PRODUCT_DOSES[code] || 0;
           
-          setData(mergedMaterials);
-        })
-        .catch(err => console.error("Erro ao buscar dados:", err));
+          if (code === "7000027320") {
+            console.log(`DEBUG: Material ${code}, Dose Sheet: ${doseFromSheet}, Static: ${PRODUCT_DOSES[code]}, Final: ${calculatedDose}`);
+          }
+
+          return {
+            ...item,
+            CalculatedDose: calculatedDose
+          };
+        });
+        
+        setData(mergedMaterials);
+      } catch (err) {
+        console.error("Erro ao buscar dados:", err);
+      }
+    };
+
+    fetchData();
       
     return () => clearTimeout(timer);
   }, []);
