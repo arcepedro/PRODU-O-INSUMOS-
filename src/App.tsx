@@ -97,11 +97,17 @@ export default function App() {
           } else if (typeof data === 'object') {
             // Check for potential tabs/properties
             for (const key in data) {
-              if (key === 'DOSE' || key.toLowerCase() === 'dose') {
+              const lowerKey = key.toLowerCase();
+              if (lowerKey === 'dose' || lowerKey === 'doses') {
                 data[key].forEach((item: any) => {
-                  doseMap.set(item["Material"]?.toString(), item["DOSE"]);
+                  // Case-insensitive lookup for Material and Dose columns
+                  const mKey = Object.keys(item).find(k => k.toLowerCase() === 'material');
+                  const dKey = Object.keys(item).find(k => k.toLowerCase() === 'dose');
+                  if (mKey && dKey) {
+                    doseMap.set(item[mKey]?.toString(), item[dKey]);
+                  }
                 });
-              } else if (!materials.length) {
+              } else if (!materials.length && Array.isArray(data[key])) {
                 // Assume the first array found is the materials list
                 materials = data[key];
               }
@@ -110,12 +116,14 @@ export default function App() {
 
           // Merge dose into materials
           const mergedMaterials = materials.map((item: any) => {
-            const code = item["Material"]?.toString();
+            const code = item["Material"]?.toString().trim();
             const doseFromSheet = doseMap.get(code);
 
             const calculatedDose = parseSafe(doseFromSheet) || PRODUCT_DOSES[code] || 0;
             
-            console.log(`Material: ${code}, Dose Sheet: ${doseFromSheet}, Static Dose: ${PRODUCT_DOSES[code]}, Final Dose: ${calculatedDose}`);
+            if (code === "7000027320") {
+              console.log(`DEBUG: Material ${code}, Dose Sheet: ${doseFromSheet}, Static: ${PRODUCT_DOSES[code]}, Final: ${calculatedDose}`);
+            }
 
             return {
               ...item,
@@ -290,22 +298,50 @@ export default function App() {
       </main>
 
       {selectedProduct && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50" onClick={() => setSelectedProduct(null)}>
-          <div className="bg-gray-900 p-6 rounded-2xl border border-emerald-500 w-full max-w-lg" onClick={e => e.stopPropagation()}>
-            <h2 className="text-2xl font-bold text-white mb-4">{selectedProduct["Descrição"]}</h2>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              {Object.entries(selectedProduct).map(([key, value]) => (
-                <div key={key} className="bg-emerald-950 p-3 rounded-lg border border-emerald-900/50">
-                  <span className="block text-xs text-emerald-500">{key}</span>
-                  <span className="block font-bold text-white">{String(value)}</span>
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 overflow-y-auto" onClick={() => setSelectedProduct(null)}>
+          <div className="bg-gray-900 p-6 rounded-2xl border border-emerald-500 w-full max-w-4xl my-8" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-start mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-white">{selectedProduct["Descrição"]}</h2>
+                <p className="text-emerald-500">Material: {selectedProduct["Material"]}</p>
+              </div>
+              <button 
+                onClick={() => setSelectedProduct(null)}
+                className="text-gray-400 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-6">
+              {data.filter(item => item["Material"]?.toString() === selectedProduct["Material"]?.toString()).map((version, idx) => (
+                <div key={idx} className="bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+                  <h3 className="text-lg font-bold text-emerald-400 mb-3 border-b border-emerald-900/30 pb-1">{version["Centro"]}</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    {Object.entries(version).map(([key, value]) => (
+                      <div key={key} className="bg-gray-900/50 p-2 rounded border border-gray-800">
+                        <span className="block text-xs text-gray-500 uppercase tracking-wider">{key}</span>
+                        <span className="block font-medium text-white break-all">{String(value)}</span>
+                      </div>
+                    ))}
+                    <div className="bg-emerald-900/50 p-2 rounded border border-emerald-800">
+                      <span className="block text-xs text-emerald-300 uppercase tracking-wider">Área Atendida (ha)</span>
+                      <span className="block font-bold text-white">
+                        {version["CalculatedDose"] > 0 
+                          ? (parseSafe(version["Estoque Almox."]) / version["CalculatedDose"]).toFixed(2) 
+                          : "N/A"}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
+
             <button 
               onClick={() => setSelectedProduct(null)}
-              className="mt-6 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded-lg"
+              className="mt-8 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl transition-colors"
             >
-              Fechar
+              Fechar Detalhes
             </button>
           </div>
         </div>
